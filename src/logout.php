@@ -5,11 +5,12 @@ session_start();
  * 課題3：
  * セッションが確立しているとき、セッションを破棄してログアウトする処理を書いてください
  */
-$button = $_POST['logout'];
-
-session_destroy();
-echo "セッションを破棄しました。";
-header('Location: /login');
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $_SESSION = [];
+    session_destroy();
+    header('Location: /login');
+    exit();
+}
 
 ?>
 
@@ -20,7 +21,7 @@ header('Location: /login');
 	</head>
 	<body>
 		<h2>ログアウト</h2>
-		<form action="logout.php" method="post">
+		<form action="/logout" method="post">
 		  <button type="submit" name="logout" value="send">ログアウト</button>
 		</form>
 	</body>

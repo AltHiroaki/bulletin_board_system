@@ -7,8 +7,6 @@ $token = filter_input(INPUT_POST, 'csrf_token');
 if (!isset($_SESSION['csrf_token']) || $token !== $_SESSION['csrf_token']) {
   exit('不正なリクエスト');
 }
-unset($_SESSION['csrf_token']);
-
 
 if (!isset($_SESSION['user_id'])) {
   // ログインしていないときは処理されたくない
