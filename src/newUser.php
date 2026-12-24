@@ -4,7 +4,7 @@ if (isset($_POST['username']) && isset($_POST['password'])) {
     $password = $_POST['password'];
 
     // パスワードはそのままDBに保存せず、ハッシュ化して保存します
-    $password_hash = hash("sha256", $password);
+    $password_hash = password_hash($password, PASSWORD_DEFAULT);
 
     /**
      * 課題１：mysqliを用いてMySQLに接続し、

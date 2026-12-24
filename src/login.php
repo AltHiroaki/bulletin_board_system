@@ -26,22 +26,33 @@ if(isset($_SESSION['user_id'])) {
  */
 
 
-$username = $_POST['username'];
-$password = $_POST['password'];
+$username = isset($_POST['username']) ? $_POST['username'] : '';
+$password = isset($_POST['password']) ? $_POST['password'] : '';
 
-// パスワードはそのままDBに保存せず、ハッシュ化して保存します
-$password_hash = hash("sha256", $password);
-
-
-
-
-$sql = "SELECT * FROM trx_users WHERE user_name = ? AND password = ?";
+$sql = "SELECT * FROM trx_users WHERE user_name = ?";
 $stmt = $mysqli->prepare($sql);
-$stmt->bind_param("ss", $username, $password_hash);
+$stmt->bind_param("s", $username);
 $stmt->execute();
 $result = $stmt->get_result();
 
-if($row = $result->fetch_assoc()){
+while($row = $result->fetch_assoc()){
+    // 以前の登録方法（ソルトなしの SHA-256）で保存されたパスワードか
+    $is_legacy = hash_equals($row['password'], hash("sha256", $password));
+
+    if (!$is_legacy && !password_verify($password, $row['password'])) {
+        continue;
+    }
+
+    if ($is_legacy) {
+        // 安全な形式に置き換える
+        $new_hash = password_hash($password, PASSWORD_DEFAULT);
+        $update = $mysqli->prepare("UPDATE trx_users SET password = ? WHERE id = ?");
+        $update->bind_param("si", $new_hash, $row['id']);
+        $update->execute();
+    }
+
+    // ログイン前のセッションIDを使い続けない（セッション固定攻撃の対策）
+    session_regenerate_id(true);
     $_SESSION['user_id'] = htmlspecialchars($row['id'], ENT_QUOTES, 'UTF-8');
     $_SESSION['user_name'] = htmlspecialchars($row['user_name'], ENT_QUOTES, 'UTF-8');
     header('Location: /table');

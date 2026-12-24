@@ -1,6 +1,10 @@
 <?php
 session_start();
 
+if (!isset($_SESSION['user_id'])) {
+  header('Location: /login');
+  exit();
+}
 
 $action = isset($_POST['action']) ? $_POST['action'] : 'edit';
 $comment_id = isset($_POST['comment_id']) ? $_POST['comment_id'] : '';
@@ -16,8 +20,6 @@ if ($action === 'update') {
   if (!isset($_SESSION['csrf_token']) || $token !== $_SESSION['csrf_token']) {
     exit('不正なリクエスト');
   }
-
-  unset($_SESSION['csrf_token']);
 
 
   $mysqli = new mysqli('localhost', 'intern', 'password', 'test');
@@ -60,12 +62,8 @@ if (!isset($_SESSION['csrf_token']) || $token !== $_SESSION['csrf_token']) {
   exit('不正なリクエスト');
 }
 
-unset($_SESSION['csrf_token']);
 
-
-$token = openssl_random_pseudo_bytes(16);
-$csrf_token = bin2hex($token);
-$_SESSION['csrf_token'] = $csrf_token;
+$csrf_token = $_SESSION['csrf_token'];
 
 
 $escapecomment = htmlspecialchars($text, ENT_QUOTES, 'UTF-8');

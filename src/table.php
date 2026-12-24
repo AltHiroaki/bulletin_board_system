@@ -1,20 +1,18 @@
 <?php
 session_start();
 
-
-
-if (!isset($_SESSION['token'])){
-$token = openssl_random_pseudo_bytes(16);
-$csrf_token = bin2hex($token);
-$_SESSION['csrf_token'] = $csrf_token;
+// トークンはセッションごとに1つ作り、使い回す（複数のタブで開いても操作できるように）
+if (!isset($_SESSION['csrf_token'])) {
+  $_SESSION['csrf_token'] = bin2hex(openssl_random_pseudo_bytes(16));
 }
+$csrf_token = $_SESSION['csrf_token'];
 
 if (isset($_SESSION['user_id'])) {
   /**
    * 課題：ここにechoでHTMLタグを書いてコメント投稿フォームを出力してください
    */
   echo "<section>";
-  echo "<form action='comment.php' method='post'>";
+  echo "<form action='/comment' method='post'>";
   echo "コメント:<br>";
   echo "<input type='text' name='text' value=''><br>";
   echo "<input type='hidden' name='csrf_token' value='{$csrf_token}' />";
@@ -37,6 +35,8 @@ $mysqli = new mysqli('localhost', 'intern', 'password', 'test');
 if($mysqli->connect_error){
         echo $mysqli->connect_error;
         exit();
+}else{
+        $mysqli->set_charset('utf8');
 }
 
 /**
@@ -85,7 +85,7 @@ while($row = $result->fetch_assoc() ){
     echo "<td>";
     echo "<section>";
     echo "いいね！：{$escapelike_count}";
-    echo "<form action='good.php' method='post'>";
+    echo "<form action='/good' method='post'>";
     echo "<input type='hidden' name='csrf_token' value='{$csrf_token}' />";
     echo "<input type='hidden' name='comment_id' value='{$escapecomment_id}' />";
     echo "<button type='submit'>いいね</button>";
